@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101522">
+  <title>Kaistakunkku</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      background: #101522;
+      color: #f7f8ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 16px 36px;
+      background:
+        radial-gradient(ellipse at 50% 12%, #202c43 0, transparent 48%),
+        #101522;
+    }
+
+    .game {
+      width: min(100%, 440px);
+      margin: 0 auto;
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 2px 14px;
+    }
+
+    .brand {
+      margin: 0;
+      font-size: 1.65rem;
+      font-weight: 900;
+      letter-spacing: -1px;
+    }
+
+    .brand span {
+      color: #ffd166;
+    }
+
+    .badge {
+      padding: 7px 11px;
+      border: 1px solid #ffffff1c;
+      border-radius: 999px;
+      color: #bbc5d8;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .scorebar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .scorebox {
+      padding: 10px 14px;
+      border: 1px solid #ffffff12;
+      border-radius: 12px;
+      background: #1a2232;
+    }
+
+    .scorebox span {
+      display: block;
+      color: #9daac0;
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+    }
+
+    .scorebox strong {
+      display: block;
+      margin-top: 2px;
+      font-size: 1.3rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .road-wrap {
+      position: relative;
+      overflow: hidden;
+      border: 2px solid #ffffff18;
+      border-radius: 18px;
+      background: #38414b;
+      box-shadow: 0 18px 50px #00000055;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #101522b8;
+      text-align: center;
+      backdrop-filter: blur(3px);
+    }
+
+    .overlay[hidden] {
+      display: none;
+    }
+
+    .card {
+      width: min(100%, 300px);
+      padding: 24px 20px;
+      border: 1px solid #ffffff20;
+      border-radius: 20px;
+      background: #1a2232ed;
+      box-shadow: 0 14px 40px #00000040;
+    }
+
+    .card .emoji {
+      margin-bottom: 5px;
+      font-size: 2.5rem;
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.7rem;
+    }
+
+    .card p {
+      margin: 0 0 18px;
+      color: #bac4d6;
+      line-height: 1.5;
+    }
+
+    button {
+      border: 0;
+      font: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .start-button {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 11px;
+      background: #ffd166;
+      color: #22202a;
+      font-size: 1rem;
+      font-weight: 900;
+      box-shadow: 0 4px 0 #d9a83b;
+      transition: transform 120ms, box-shadow 120ms;
+    }
+
+    .start-button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 #d9a83b;
+    }
+
+    .start-button:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #d9a83b;
+    }
+
+    .hint {
+      margin: 13px 0 0;
+      color: #aab5c9;
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    .mobile-controls {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .control-button {
+      display: grid;
+      width: 68px;
+      height: 48px;
+      place-items: center;
+      border: 1px solid #ffffff20;
+      border-radius: 13px;
+      background: #1a2232;
+      color: #f7f8ff;
+      font-size: 1.4rem;
+      box-shadow: 0 4px 0 #0b0f18;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .control-button:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0b0f18;
+    }
+
+    @media (max-height: 760px) {
+      body {
+        padding-top: 14px;
+      }
+
+      .game {
+        width: min(100%, 385px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <header class="topline">
+      <h1 class="brand">KAISTA<span>KUNKKU</span></h1>
+      <div class="badge">ARCADE · 3 KAISTAA</div>
+    </header>
+
+    <section class="scorebar" aria-label="Pelin pisteet">
+      <div class="scorebox"><span>PISTEET</span><strong id="score">0</strong></div>
+      <div class="scorebox"><span>ENNÄTYS</span><strong id="best">0</strong></div>
+    </section>
+
+    <div class="road-wrap">
+      <canvas id="game" width="390" height="560" aria-label="Kolmikaistainen autorata"></canvas>
+      <div class="overlay" id="overlay">
+        <div class="card">
+          <div class="emoji" id="overlay-emoji">🏎️</div>
+          <h2 id="overlay-title">Valmis ajoon?</h2>
+          <p id="overlay-text">Vaihda kaistaa ja väistä muut autot. Vauhti kasvaa koko ajan!</p>
+          <button class="start-button" id="start-button">AJA PELIIN</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="hint">Vaihda kaistaa nuolinäppäimillä tai A / D</p>
+    <div class="mobile-controls" aria-label="Kosketusohjaus">
+      <button class="control-button" id="left-button" aria-label="Vasemmalle">←</button>
+      <button class="control-button" id="right-button" aria-label="Oikealle">→</button>
+    </div>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const scoreElement = document.getElementById("score");
+    const bestElement = document.getElementById("best");
+    const overlay = document.getElementById("overlay");
+    const overlayTitle = document.getElementById("overlay-title");
+    const overlayText = document.getElementById("overlay-text");
+    const overlayEmoji = document.getElementById("overlay-emoji");
+    const startButton = document.getElementById("start-button");
+    const laneCount = 3;
+    const road = { x: 45, width: 300 };
+    const laneWidth = road.width / laneCount;
+    const player = { lane: 1, y: 450, width: 48, height: 82 };
+    const trafficColors = ["#ff6b6b", "#9b8cff", "#55d6be", "#f7a94b", "#f5f5f5"];
+
+    let cars = [];
+    let running = false;
+    let score = 0;
+    let speed = 190;
+    let roadOffset = 0;
+    let spawnTimer = 0;
+    let lastFrame = 0;
+    let best = 0;
+
+    try {
+      best = Number(localStorage.getItem("kaistakunkku-best")) || 0;
+    } catch (error) {
+      console.warn("Ennätystä ei voitu lukea selaimen tallennustilasta.", error);
+      best = 0;
+    }
+    bestElement.textContent = best;
+
+    function roundedRect(x, y, width, height, radius, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(x, y, width, height, radius);
+      ctx.fill();
+    }
+
+    function drawCar(x, y, width, height, color, isPlayer) {
+      ctx.save();
+      ctx.shadowColor = isPlayer ? "#ffd16688" : "#00000055";
+      ctx.shadowBlur = isPlayer ? 13 : 7;
+      ctx.shadowOffsetY = 3;
+      roundedRect(x + 3, y, width - 6, height, 12, color);
+      ctx.shadowColor = "transparent";
+      roundedRect(x + 9, y + 13, width - 18, height * 0.31, 8, isPlayer ? "#bdeaff" : "#d9e8ef");
+      roundedRect(x + 10, y + height * 0.59, width - 20, height * 0.19, 7, isPlayer ? "#26719b" : "#42515e");
+      roundedRect(x - 1, y + 16, 5, 16, 2, "#20232a");
+      roundedRect(x + width - 4, y + 16, 5, 16, 2, "#20232a");
+      roundedRect(x - 1, y + height - 31, 5, 16, 2, "#20232a");
+      roundedRect(x + width - 4, y + height - 31, 5, 16, 2, "#20232a");
+      roundedRect(x + 7, y + 4, 9, 5, 2, isPlayer ? "#fff3b0" : "#ffd5a1");
+      roundedRect(x + width - 16, y + 4, 9, 5, 2, isPlayer ? "#fff3b0" : "#ffd5a1");
+      roundedRect(x + 7, y + height - 8, 8, 4, 2, "#ff5555");
+      roundedRect(x + width - 15, y + height - 8, 8, 4, 2, "#ff5555");
+      if (isPlayer) {
+        roundedRect(x + width / 2 - 2, y + height * 0.62, 4, 11, 2, "#ffd166");
+      }
+      ctx.restore();
+    }
+
+    function drawRoad() {
+      ctx.fillStyle = "#526b48";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let y = -40 + (roadOffset % 70); y < canvas.height; y += 70) {
+        ctx.fillStyle = "#668257";
+        ctx.beginPath();
+        ctx.arc(20, y, 7, 0, Math.PI * 2);
+        ctx.arc(370, y + 30, 8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = "#41464e";
+      ctx.fillRect(road.x, 0, road.width, canvas.height);
+      ctx.fillStyle = "#f4d36d";
+      ctx.fillRect(road.x + 5, 0, 4, canvas.height);
+      ctx.fillRect(road.x + road.width - 9, 0, 4, canvas.height);
+
+      ctx.fillStyle = "#e9edf0";
+      for (let lane = 1; lane < laneCount; lane++) {
+        const x = road.x + lane * laneWidth - 2;
+        for (let y = -52 + (roadOffset % 82); y < canvas.height; y += 82) {
+          ctx.fillRect(x, y, 4, 43);
+        }
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawRoad();
+      for (const car of cars) {
+        const x = road.x + car.lane * laneWidth + (laneWidth - player.width) / 2;
+        drawCar(x, car.y, player.width, player.height, car.color, false);
+      }
+      const playerX = road.x + player.lane * laneWidth + (laneWidth - player.width) / 2;
+      drawCar(playerX, player.y, player.width, player.height, "#ffb52e", true);
+    }
+
+    function updateScore() {
+      scoreElement.textContent = Math.floor(score);
+    }
+
+    function spawnCar() {
+      const availableLanes = [0, 1, 2].filter((lane) =>
+        !cars.some((car) => car.lane === lane && car.y < 145)
+      );
+      if (!availableLanes.length) return;
+      const lane = availableLanes[Math.floor(Math.random() * availableLanes.length)];
+      cars.push({
+        lane,
+        y: -player.height - 5,
+        color: trafficColors[Math.floor(Math.random() * trafficColors.length)]
+      });
+    }
+
+    function endGame() {
+      running = false;
+      const finalScore = Math.floor(score);
+      if (finalScore > best) {
+        best = finalScore;
+        bestElement.textContent = best;
+        try {
+          localStorage.setItem("kaistakunkku-best", String(best));
+        } catch (error) {
+          console.warn("Ennätystä ei voitu tallentaa selaimen tallennustilaan.", error);
+        }
+      }
+      overlayEmoji.textContent = "💥";
+      overlayTitle.textContent = "Kolari!";
+      overlayText.textContent = `Sait ${finalScore} pistettä. Kokeile uudestaan ja riko ennätys!`;
+      startButton.textContent = "AJA UUDESTAAN";
+      overlay.hidden = false;
+    }
+
+    function frame(timestamp) {
+      const delta = Math.min((timestamp - lastFrame) / 1000, 0.05);
+      lastFrame = timestamp;
+
+      if (running) {
+        speed = Math.min(190 + score * 1.7, 540);
+        score += delta * (speed / 14);
+        roadOffset += speed * delta;
+        spawnTimer -= delta;
+        if (spawnTimer <= 0) {
+          spawnCar();
+          spawnTimer = Math.max(0.42, 1.05 - score / 450) + Math.random() * 0.28;
+        }
+
+        for (const car of cars) {
+          car.y += speed * delta;
+          if (car.lane === player.lane &&
+              car.y + player.height - 14 > player.y + 12 &&
+              car.y + 14 < player.y + player.height - 8) {
+            endGame();
+            break;
+          }
+        }
+        cars = cars.filter((car) => car.y < canvas.height + player.height);
+        updateScore();
+      }
+
+      draw();
+      requestAnimationFrame(frame);
+    }
+
+    function startGame() {
+      score = 0;
+      speed = 190;
+      roadOffset = 0;
+      spawnTimer = 0.8;
+      cars = [];
+      player.lane = 1;
+      running = true;
+      lastFrame = performance.now();
+      overlay.hidden = true;
+      updateScore();
+    }
+
+    function movePlayer(direction) {
+      if (!running) return;
+      player.lane = Math.max(0, Math.min(laneCount - 1, player.lane + direction));
+    }
+
+    startButton.addEventListener("click", startGame);
+    document.addEventListener("keydown", (event) => {
+      if (["ArrowLeft", "ArrowRight", "a", "A", "d", "D", " "].includes(event.key)) {
+        event.preventDefault();
+      }
+      if (event.key === "ArrowLeft" || event.key === "a" || event.key === "A") {
+        movePlayer(-1);
+      } else if (event.key === "ArrowRight" || event.key === "d" || event.key === "D") {
+        movePlayer(1);
+      } else if ((event.key === " " || event.key === "Enter") && !running) {
+        startGame();
+      }
+    });
+    document.getElementById("left-button").addEventListener("pointerdown", () => movePlayer(-1));
+    document.getElementById("right-button").addEventListener("pointerdown", () => movePlayer(1));
+
+    draw();
+    requestAnimationFrame((timestamp) => {
+      lastFrame = timestamp;
+      frame(timestamp);
+    });
+  </script>
+</body>
+</html>
